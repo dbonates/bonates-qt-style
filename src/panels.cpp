@@ -57,9 +57,35 @@ QDockWidget *dockForTab(QTabBar *bar, const KnownDocks &docks, QMainWindow *wind
     return nullptr;
 }
 
+// Qt omits an area's resize seam when a tab group has no visible body.
+// Paint only that missing seam; keep input routed to the normal dock layout.
+class CollapsedDockSeam final : public QWidget {
+public:
+    CollapsedDockSeam(QWidget *parent, Qt::Orientation orientation)
+        : QWidget(parent), orientation(orientation) {
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setAttribute(Qt::WA_NoSystemBackground);
+        hide();
+    }
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        BonatesQtStyle::drawGroove(&painter, rect(), orientation);
+    }
+private:
+    Qt::Orientation orientation;
+};
+
 class PanelGroupController : public QObject {
 public:
-    PanelGroupController(QMainWindow *window, const KnownDocks &docks) : QObject(window), window(window), docks(docks) {}
+    PanelGroupController(QMainWindow *window, const KnownDocks &docks) : QObject(window), window(window), docks(docks) {
+        for (int i = 0; i < 4; ++i) {
+            auto *seam = new CollapsedDockSeam(window, i < 2 ? Qt::Vertical : Qt::Horizontal);
+            seam->setObjectName(QStringLiteral("bonatesCollapsedDockSeam%1").arg(i));
+            seams.append(seam);
+        }
+        window->installEventFilter(this);
+    }
 
     void setRefresh(std::function<void()> refresh) { refreshHeaders = std::move(refresh); }
 
@@ -119,6 +145,10 @@ public:
         }
         if (group.members.isEmpty()) return;
         groups.append(group);
+        if (group.bar) {
+            group.bar->setProperty("bonatesCollapsedDockGroup", !group.floating);
+            group.bar->update();
+        }
         busy = true;
         if (group.constrainedHost && group.host && group.host->layout()) {
             // Floating layouts can constrain their width to the empty dock
@@ -144,11 +174,15 @@ public:
             group.host->resize(group.geometry.width(), compactHeight);
         }
         busy = false;
+        updateSeamsLater();
     }
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override {
         if (busy) return false;
+        if (watched == window && (event->type() == QEvent::Resize || event->type() == QEvent::LayoutRequest
+                                 || event->type() == QEvent::Show || event->type() == QEvent::Hide))
+            updateSeamsLater();
         if (auto *dock = qobject_cast<QDockWidget *>(watched)) {
             if (event->type() == QEvent::Close || event->type() == QEvent::ParentChange) {
                 expandFor(dock);
@@ -198,7 +232,60 @@ private:
     std::function<void()> refreshHeaders;
     QList<Group> groups;
     QPoint press;
-    bool busy = false, pendingCheck = false;
+    bool busy = false, pendingCheck = false, pendingSeams = false;
+    QList<CollapsedDockSeam *> seams;
+
+    void updateSeamsLater() {
+        if (pendingSeams) return;
+        pendingSeams = true;
+        QTimer::singleShot(0, this, [this] { pendingSeams = false; updateSeams(); });
+    }
+
+    void updateSeams() {
+        const Qt::DockWidgetArea areas[]{Qt::LeftDockWidgetArea, Qt::RightDockWidgetArea,
+                                        Qt::TopDockWidgetArea, Qt::BottomDockWidgetArea};
+        QSet<Qt::DockWidgetArea> collapsedAreas;
+        for (const auto &group : groups) if (!group.floating) collapsedAreas.insert(group.area);
+        auto *center = window->centralWidget();
+        const QRect central = center ? QRect(center->mapTo(window, QPoint()), center->size()) : QRect();
+        for (int i = 0; i < seams.size(); ++i) {
+            QRect line;
+            if (window->isVisible() && central.isValid() && collapsedAreas.contains(areas[i])) {
+                int edge = i == 0 || i == 2 ? -1 : QWIDGETSIZE_MAX;
+                auto include = [&](const QRect &rect) {
+                    if (rect.x() < 0 || rect.y() < 0 || rect.width() <= 0) return;
+                    if (i == 0) edge = qMax(edge, rect.right() + 1);
+                    else if (i == 1) edge = qMin(edge, rect.left());
+                    else if (i == 2) edge = qMax(edge, rect.bottom() + 1);
+                    else edge = qMin(edge, rect.top());
+                };
+                for (const auto &dock : docks)
+                    if (dock && !dock->isHidden() && !dock->isFloating() && dock->window() == window->window()
+                        && window->dockWidgetArea(dock) == areas[i])
+                        include(QRect(dock->mapTo(window, QPoint()), dock->size()));
+                for (const auto &group : groups)
+                    if (!group.floating && group.area == areas[i] && group.bar && !group.bar->isHidden())
+                        include(QRect(group.bar->mapTo(window, QPoint()), group.bar->size()));
+                int gap = -1;
+                if (i == 0 && edge >= 0) gap = central.left() - edge;
+                if (i == 1 && edge < QWIDGETSIZE_MAX) gap = edge - central.right() - 1;
+                if (i == 2 && edge >= 0) gap = central.top() - edge;
+                if (i == 3 && edge < QWIDGETSIZE_MAX) gap = edge - central.bottom() - 1;
+                if (gap >= 0 && gap <= 2) {
+                    if (i == 0) line = QRect(central.left() - 2, central.top(), 2, central.height());
+                    if (i == 1) line = QRect(central.right() + 1, central.top(), 2, central.height());
+                    if (i == 2) line = QRect(central.left(), central.top() - 2, central.width(), 2);
+                    if (i == 3) line = QRect(central.left(), central.bottom() + 1, central.width(), 2);
+                }
+            }
+            if (line.isValid()) {
+                seams[i]->setGeometry(line);
+                seams[i]->show();
+                seams[i]->raise();
+            } else seams[i]->hide();
+        }
+    }
+
 
     int groupFor(QDockWidget *dock) const {
         if (!dock) return -1;
@@ -263,6 +350,10 @@ private:
     void expand(int index, bool restoreSize) {
         if (index < 0 || index >= groups.size() || busy) return;
         const Group group = groups.takeAt(index);
+        if (group.bar) {
+            group.bar->setProperty("bonatesCollapsedDockGroup", false);
+            group.bar->update();
+        }
         busy = true;
         QDockWidget *representative = nullptr;
         const int floatingWidth = group.floating && group.host ? group.host->width() : 0;
@@ -299,6 +390,7 @@ private:
             }
         }
         busy = false;
+        updateSeamsLater();
     }
 
     void checkGroupsLater() {

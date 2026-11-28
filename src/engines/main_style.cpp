@@ -565,7 +565,9 @@ void PanelStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         if (qobject_cast<const QAbstractScrollArea *>(widget)) return;
         painter->save(); painter->setPen(edgeLight); painter->drawRect(option->rect.adjusted(0, 0, -1, -1)); painter->restore(); return;
     case PE_FrameTabWidget: painter->fillRect(option->rect, panel); return;
-    case PE_FrameTabBarBase: bottomGroove(painter, option->rect); return;
+    case PE_FrameTabBarBase:
+        if (!widget || !widget->property("bonatesCollapsedDockGroup").toBool()) bottomGroove(painter, option->rect);
+        return;
     case PE_PanelScrollAreaCorner: painter->fillRect(option->rect, panel); return;
     default: QProxyStyle::drawPrimitive(element, option, painter, widget);
     }
@@ -594,7 +596,7 @@ void PanelStyle::drawControl(ControlElement element, const QStyleOption *option,
         painter->fillRect(r, current ? panel : (tab->state & State_MouseOver ? hover : header));
         if (current) painter->fillRect(QRect(r.left(), r.top(), r.width() - 1, 1), bevelHighlight);
         painter->fillRect(QRect(r.right(), r.top(), 1, r.height() - 2), divider);
-        bottomGroove(painter, r);
+        if (!widget || !widget->property("bonatesCollapsedDockGroup").toBool()) bottomGroove(painter, r);
         return;
     }
     case CE_TabBarTabLabel: {
