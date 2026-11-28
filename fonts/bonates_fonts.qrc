@@ -1,0 +1,11 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/bonates">
+  <file alias="fonts/BarlowCondensed-Medium.ttf">BarlowCondensed-Medium.ttf</file>
+  <file alias="fonts/BarlowCondensed-SemiBold.ttf">BarlowCondensed-SemiBold.ttf</file>
+  <file alias="fonts/IBMPlexSans-Regular.ttf">IBMPlexSans-Regular.ttf</file>
+  <file alias="fonts/IBMPlexSans-Medium.ttf">IBMPlexSans-Medium.ttf</file>
+  <file alias="fonts/IBMPlexSans-SemiBold.ttf">IBMPlexSans-SemiBold.ttf</file>
+  <file alias="fonts/IBMPlexMono-Regular.ttf">IBMPlexMono-Regular.ttf</file>
+  <file alias="fonts/IBMPlexMono-Medium.ttf">IBMPlexMono-Medium.ttf</file>
+</qresource>
+</RCC>
