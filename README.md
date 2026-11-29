@@ -20,9 +20,9 @@ Styles for C++ `Qt 6 Widgets` apps, in a `QStyle` library with no style sheet.
 
 | Variant | Key | Surfaces | Accent color |
 | --- | --- | --- | --- |
-| **default** | `bonates-qt-style` | bluish near-blacks `#16181c` | amber `#ff9414` |
-| **Mint** | `bonates-qt-style-mint` | bluish near-blacks `#16181c` | green `#008d0f` |
-| **Phosphor** | `bonates-qt-style-phosphor` | bluish near-blacks `#16181c` | blue `#0376bb` |
+| **default** | `bonates-qt-style` | bluish near-blacks `#16181c` | soft amber `#f8c9a2` |
+| **Mint** | `bonates-qt-style-mint` | bluish near-blacks `#16181c` | mint green `#9be4d9` |
+| **Phosphor** | `bonates-qt-style-phosphor` | bluish near-blacks `#16181c` | soft blue `#b2d9fb` |
 | **Alt** | `bonates-qt-style-alt` | neutral grays `#323232` | blue `#1473e6` |
 
 <table>

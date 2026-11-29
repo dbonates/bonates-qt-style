@@ -20,9 +20,9 @@ Estilos para apps C++ com `Qt 6 Widgets` em uma biblioteca `QStyle` sem folha de
 
 | Variante | Chave | Superfícies | Cor acesa |
 | --- | --- | --- | --- |
-| **default** | `bonates-qt-style` | quase pretos azulados `#16181c` | âmbar `#ff9414` |
-| **Mint** | `bonates-qt-style-mint` | quase pretos azulados `#16181c` | verde `#008d0f` |
-| **Phosphor** | `bonates-qt-style-phosphor` | quase pretos azulados `#16181c` | azul `#0376bb` |
+| **default** | `bonates-qt-style` | quase pretos azulados `#16181c` | âmbar suave `#f8c9a2` |
+| **Mint** | `bonates-qt-style-mint` | quase pretos azulados `#16181c` | verde-menta `#9be4d9` |
+| **Phosphor** | `bonates-qt-style-phosphor` | quase pretos azulados `#16181c` | azul suave `#b2d9fb` |
 | **Alt** | `bonates-qt-style-alt` | cinzas neutros `#323232` | azul `#1473e6` |
 
 <table>

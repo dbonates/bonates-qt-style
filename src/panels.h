@@ -2,6 +2,7 @@
 // Panel widgets for bonates-qt-style: a dock header drawn as a tab with a
 // panel menu, and a collapsible section. They work with any QStyle.
 #include <QWidget>
+#include <QVariantList>
 #include <functional>
 
 class QDockWidget;
@@ -32,6 +33,12 @@ private:
 // Gives every dock of the window a PanelTitleBar and keeps them in sync with
 // tabbing and floating.
 void installPanelHeaders(QMainWindow *window, bool collapseGroupsOnDoubleClick = false);
+
+#define BONATES_COLLAPSED_PANEL_GROUPS_API 1
+
+// Persist the controller state separately from QMainWindow::saveState().
+QVariantList saveCollapsedPanelGroups(const QMainWindow *window);
+void restoreCollapsedPanelGroups(QMainWindow *window, const QVariantList &state);
 
 class PanelSection : public QWidget {
     Q_OBJECT

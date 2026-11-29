@@ -49,10 +49,11 @@ inline const QColor thumbTop("#f2eee4");
 inline const QColor thumbBottom("#c3bdb0");
 // The lit colour, set by the theme (PanelStyle constructor). It only marks what
 // is active or live: checked boxes and radios, slider fill, the default button.
-inline QColor accent("#ff9414");
-inline QColor accentHi("#ffa333");
-inline QColor accentPress("#d97a0c");
-inline QColor accentSoft("#37291b");        // accent 14% over panel: text selection, menu hover
+inline const QColor defaultAccent("#f8c9a2");
+inline QColor accent = defaultAccent;
+inline QColor accentHi("#f9cfad");
+inline QColor accentPress("#d3ab8a");
+inline QColor accentSoft("#36312f");        // accent 14% over panel: text selection, menu hover
 // Relief: the paneldark rules in Palheta tones.
 inline const QColor bevelEdge("#060708");   // dark edge of raised controls
 inline const QColor bevelGloss(255, 255, 255, 0x17); // light line under the top edge of raised surfaces

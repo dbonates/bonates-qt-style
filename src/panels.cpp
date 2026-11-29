@@ -87,6 +87,59 @@ public:
         window->installEventFilter(this);
     }
 
+    QVariantList saveCollapsed() const {
+        QVariantList result;
+        for (const auto &group : groups) {
+            QStringList names, hidden;
+            for (const auto &member : group.members)
+                if (member.dock && !member.dock->objectName().isEmpty()) {
+                    names.append(member.dock->objectName());
+                    if (member.wasHidden) hidden.append(member.dock->objectName());
+                }
+            if (names.size() == group.members.size())
+                result.append(QVariantMap{{"members", names}, {"height", group.height},
+                                          {"geometry", group.geometry}, {"hidden", hidden}});
+        }
+        return result;
+    }
+
+    void restoreCollapsed(const QVariantList &state) {
+        while (!groups.isEmpty()) expand(groups.size() - 1, false);
+        for (const auto &item : state) {
+            const auto entry = item.toMap();
+            const auto names = entry.value("members").toStringList();
+            if (names.isEmpty()) continue;
+            QDockWidget *first = nullptr;
+            for (const auto &dock : docks)
+                if (dock && dock->objectName() == names.first()) { first = dock; break; }
+            if (!first || groupFor(first) >= 0) continue;
+            QStringList current{first->objectName()};
+            for (auto *dock : window->tabifiedDockWidgets(first)) current.append(dock->objectName());
+            auto expected = names;
+            current.sort(); expected.sort();
+            if (current != expected) continue;
+            QTabBar *bar = nullptr;
+            if (names.size() > 1) {
+                for (auto *candidate : knownTabBars(window, docks)) {
+                    for (int i = 0; i < candidate->count(); ++i)
+                        if (dockForTab(candidate, docks, window, i, false) == first) { bar = candidate; break; }
+                    if (bar) break;
+                }
+            }
+            toggle(first, bar);
+            const int index = groupFor(first);
+            if (index >= 0) {
+                const auto hidden = entry.value("hidden").toStringList();
+                for (auto &member : groups[index].members)
+                    if (member.dock) member.wasHidden = hidden.contains(member.dock->objectName());
+                const int height = entry.value("height").toInt();
+                if (height > 0) groups[index].height = height;
+                const QRect geometry = entry.value("geometry").toRect();
+                if (geometry.isValid()) groups[index].geometry = geometry;
+            }
+        }
+    }
+
     void setRefresh(std::function<void()> refresh) { refreshHeaders = std::move(refresh); }
 
     void watch(QDockWidget *dock, QWidget *header) {
@@ -583,6 +636,17 @@ void installPanelHeaders(QMainWindow *window, bool collapseGroupsOnDoubleClick) 
     }
     QObject::connect(window, &QMainWindow::tabifiedDockWidgetActivated, window, [refresh] { (*refresh)(); });
     (*refresh)();
+}
+
+QVariantList saveCollapsedPanelGroups(const QMainWindow *window) {
+    for (auto *child : window->children())
+        if (auto *controller = dynamic_cast<PanelGroupController *>(child)) return controller->saveCollapsed();
+    return {};
+}
+
+void restoreCollapsedPanelGroups(QMainWindow *window, const QVariantList &state) {
+    for (auto *child : window->children())
+        if (auto *controller = dynamic_cast<PanelGroupController *>(child)) { controller->restoreCollapsed(state); return; }
 }
 
 PanelSection::PanelSection(const QString &title, QWidget *parent)

@@ -114,9 +114,9 @@ void bottomGroove(QPainter *p, const QRect &rect) {
 
 void PanelStyle::applyTheme(Theme theme) {
     switch (theme) {
-    case Mint: accent = QColor("#008d0f"); break;
-    case Phosphor: accent = QColor("#0376bb"); break;
-    default: accent = QColor("#ff9414"); break;
+    case Mint: accent = QColor("#9be4d9"); break;
+    case Phosphor: accent = QColor("#b2d9fb"); break;
+    default: accent = defaultAccent; break;
     }
     accentHi = mix(accent, Qt::white, 0.12);
     accentPress = mix(accent, Qt::black, 0.15);

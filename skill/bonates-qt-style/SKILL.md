@@ -11,9 +11,9 @@ Biblioteca `QStyle` para Qt 6 Widgets com quatro variantes. A tipografia é a me
 
 | Variante | Chave | `BonatesQtStyle::Variant` | Superfícies / cor acesa |
 | --- | --- | --- | --- |
-| Bonates | `bonates-qt-style` | `Default` | quase pretos `#16181c` / âmbar `#ff9414` |
-| Bonates Mint | `bonates-qt-style-mint` | `Mint` | quase pretos / verde `#008d0f` |
-| Bonates Phosphor | `bonates-qt-style-phosphor` | `Phosphor` | quase pretos / azul `#0376bb` |
+| Bonates | `bonates-qt-style` | `Default` | quase pretos `#16181c` / âmbar suave `#f8c9a2` |
+| Bonates Mint | `bonates-qt-style-mint` | `Mint` | quase pretos / verde-menta `#9be4d9` |
+| Bonates Phosphor | `bonates-qt-style-phosphor` | `Phosphor` | quase pretos / azul suave `#b2d9fb` |
 | Bonates Alt | `bonates-qt-style-alt` | `Alt` | cinzas `#323232` / azul `#1473e6`, mais compacto |
 
 Se o usuário não disser qual quer, pergunte. Não invente outras variantes nem misture partes de uma com outra.
